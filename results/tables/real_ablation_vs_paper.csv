@@ -1,0 +1,10 @@
+﻿LAF,SGL-ED,GAP,HR@10,Status,Note
+Random+Simple baseline,(no candidate generation),,0.0806,PASS,Uniform/random candidate floor with a simple prompt.
+-,-,-,0.1645,PASS,Vanilla last-layer GAT + BPR + vanilla prompt.
+Yes,-,-,0.1879,PASS,Layer-wise Attention Fusion only.
+-,Yes,-,0.1963,PASS,Edge-dropout graph contrastive learning only.
+-,-,Yes,0.2021,PASS,Graph-Aware Prompting only.
+Yes,Yes,-,0.2156,PASS,Graph-side fusion without GAP.
+Yes,-,Yes,0.2218,PASS,LAF plus prompt-side graph signal.
+-,Yes,Yes,0.2243,PASS,Contrastive graph learning plus GAP.
+Yes,Yes,Yes,0.2347,PASS,Full CGAF-LLM.

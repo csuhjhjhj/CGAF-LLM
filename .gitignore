@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environments and local secrets
+.env
+.venv/
+venv/
+env/
+
+# Local data and generated caches
+data/*/processed_data.pkl
+data/*/*.pkl
+raw_data/
+saved_models/
+results/predictions_*.json
+results/*.log
+results/logs/
+results/paper_cache/
+
+# Local generated artifacts
+results/cost_analysis.json
+results/*_failure_analysis.json
+results/experiment_results.json
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
