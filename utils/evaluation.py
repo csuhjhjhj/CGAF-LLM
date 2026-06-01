@@ -112,7 +112,6 @@ class Evaluator:
 class StatisticalTester:
     """
     Statistical significance testing for comparing methods.
-    Addresses reviewer concern about lacking statistical significance tests.
     """
     
     def __init__(self, significance_level: float = 0.05):
@@ -204,7 +203,6 @@ class StatisticalTester:
 class DiversityAnalyzer:
     """
     Analyze recommendation diversity and popularity bias.
-    Addresses reviewer concern about potential popularity bias.
     """
     
     def __init__(self, item_popularity: np.ndarray):

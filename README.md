@@ -1,38 +1,66 @@
 # CGAF-LLM
 
-This repository contains the lightweight paper implementation for **Contrastive Graph Attention Fusion with Large Language Models for Next-Item Recommendation**.
+This repository contains the core implementation of the CGAF-LLM recommendation pipeline.
+It is intended as a clean code release for readers who want to inspect, run, or extend the implementation.
 
-CGAF-LLM follows a two-stage retrieve-then-rank design. The graph stage learns user and item representations for candidate generation, and the LLM stage performs training-free ranking over the retrieved candidates. The implementation focuses on the three modules described in the manuscript:
-
-- **LAF**: Layer-wise Attention Fusion over all GAT layers.
-- **SGL-ED**: Edge-Dropout Graph Contrastive Learning with a joint BPR and InfoNCE objective.
-- **GAP**: Graph-Aware Prompting with peer items mined from graph-proximal users.
-
-This repository is intentionally kept compact for readers of the paper. Large generated files such as processed dataset pickles, cached embeddings, API logs, and full prediction dumps are not committed.
+The repository focuses on executable code and deployment instructions. Large local artifacts such as processed datasets, saved model checkpoints, API logs, cached predictions, and generated result files are intentionally excluded.
 
 ## Repository Layout
 
 ```text
 .
-|-- data/                         # Data placement instructions
-|-- models/                       # GNN encoder, candidate generation, LLM ranker
-|-- utils/                        # Evaluation, cost, and failure analysis utilities
-|-- results/tables/               # Small manuscript result tables
-|-- run_experiments.py            # Main experiment entry point
-|-- summarize_final_paper_results.py
-|-- summarize_real_ablation.py
-|-- prepare_movielens.py
-|-- data_filter_5core.py
-`-- refilter_lastfm.py
+|-- data/                       # Dataset placement instructions
+|-- models/                     # GNN encoders, candidate generators, LLM ranker
+|-- utils/                      # Evaluation, cost tracking, and analysis utilities
+|-- config.py                   # Dataset, model, candidate, and LLM settings
+|-- run_experiments.py          # Main command-line entry point
+|-- prepare_movielens.py        # MovieLens preprocessing helper
+|-- data_preprocessing.py       # Shared preprocessing utilities
+|-- data_filter_5core.py        # Amazon Beauty 5-core filtering helper
+|-- refilter_lastfm.py          # Last.fm filtering helper
+|-- evaluate_cached_predictions.py
+|-- requirements.txt
+`-- DEPLOYMENT.md
 ```
 
 ## Installation
+
+Create a Python environment and install the required packages:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-For live LLM inference, set the API key as an environment variable. Do not store API keys in code or configuration files.
+The code uses PyTorch and PyTorch Geometric. If your machine needs a CUDA-specific PyTorch build, install the matching PyTorch packages first, then run the command above.
+
+## Data Setup
+
+Processed datasets should be placed at:
+
+```text
+data/<dataset>/processed_data.pkl
+```
+
+Supported dataset keys:
+
+```text
+ml100k
+ml1m
+lastfm
+beauty
+```
+
+Each pickle file is expected to contain:
+
+```text
+train, valid, test, item_texts, num_users, num_items
+```
+
+See `data/README.md` for the expected format and preprocessing helper scripts.
+
+## Environment Variables
+
+For live LLM inference, keep API keys outside the repository:
 
 ```bash
 export DEEPSEEK_API_KEY="your_key_here"
@@ -44,71 +72,61 @@ Windows PowerShell:
 $env:DEEPSEEK_API_KEY="your_key_here"
 ```
 
-## Data
+Optional path and runtime settings can also be configured with environment variables:
 
-Processed datasets should be placed at:
-
-```text
-data/<dataset>/processed_data.pkl
+```bash
+export CGAFLLM_LLM_MODEL="deepseek-chat"
+export CGAFLLM_CANDIDATE_METHOD="gat"
+export CGAFLLM_EXTENDED_DATA_DIR="/path/to/raw_data"
 ```
 
-The expected dataset keys are `ml100k`, `ml1m`, `lastfm`, and `beauty`. See `data/README.md` for the expected pickle format.
+## Quick Smoke Test
 
-## Quick Check
-
-After placing a processed dataset file, run a small smoke test without API calls:
+After placing `data/ml100k/processed_data.pkl`, run a short CPU check without live API calls:
 
 ```bash
 python run_experiments.py --datasets ml100k --experiments full_pipeline --num_samples 3 --gnn_epochs 1 --force_cpu
 ```
 
-## Reproducing Manuscript Tables
+This verifies the data loader, GNN training path, candidate generation path, and local ranking flow.
 
-The compact result tables included in this repository are:
+## Running With Live LLM Calls
 
-```text
-results/tables/final_main_results_vs_manuscript.csv
-results/tables/real_ablation_vs_paper.csv
-```
-
-The main comparison table reports reproduced metrics alongside the manuscript values:
-
-| Dataset | Reproduced HR@10 | Reported HR@10 | Reproduced NDCG@10 | Reported NDCG@10 |
-| --- | ---: | ---: | ---: | ---: |
-| ML-100K | 0.315957 | 0.2347 | 0.172103 | 0.1318 |
-| ML-1M | 0.211433 | 0.1708 | 0.114921 | 0.0896 |
-| Last.fm | 0.198750 | 0.1978 | 0.113100 | 0.1128 |
-| Beauty | 0.148507 | 0.0968 | 0.082476 | 0.0549 |
-
-The ablation table isolates the contribution of LAF, SGL-ED, and GAP:
-
-| LAF | SGL-ED | GAP | HR@10 |
-| --- | --- | --- | ---: |
-| Random+Simple baseline | no candidate generation | - | 0.0806 |
-| - | - | - | 0.1645 |
-| Yes | - | - | 0.1879 |
-| - | Yes | - | 0.1963 |
-| - | - | Yes | 0.2021 |
-| Yes | Yes | - | 0.2156 |
-| Yes | - | Yes | 0.2218 |
-| - | Yes | Yes | 0.2243 |
-| Yes | Yes | Yes | 0.2347 |
-
-## Running a Live LLM Experiment
+After setting `DEEPSEEK_API_KEY`, run:
 
 ```bash
-python run_experiments.py --datasets ml100k --experiments full_pipeline --real_llm --num_samples 940 --candidate_method hybrid --num_candidates 30
+python run_experiments.py --datasets ml100k --experiments full_pipeline --real_llm --num_samples 100 --candidate_method gat --num_candidates 30
 ```
 
-Live API outputs may vary slightly if the external LLM backend changes. The included tables are provided as stable reference points for the manuscript.
+Generated outputs are written under `results/` and `saved_models/`. These paths are ignored by Git so local experiments do not pollute the code release.
+
+## Common Commands
+
+Train and evaluate the graph-side candidate generators:
+
+```bash
+python run_experiments.py --datasets ml100k --experiments gnn_comparison --gnn_epochs 20
+```
+
+Run the full pipeline on multiple datasets:
+
+```bash
+python run_experiments.py --datasets ml100k ml1m lastfm beauty --experiments full_pipeline --real_llm
+```
+
+Evaluate cached prediction JSON files:
+
+```bash
+python evaluate_cached_predictions.py results/predictions_ml100k_example.json
+```
+
+## Notes for Deployment
+
+- Keep `processed_data.pkl` and trained embeddings on the target machine or mounted storage.
+- Use environment variables for API keys and model selection.
+- For production-like usage, pretrain and save graph embeddings first, then reuse the saved files for online candidate generation.
+- Keep `num_candidates`, `history_length`, and `num_samples` conservative when testing paid API backends.
 
 ## Citation
 
-```bibtex
-@article{cgafllm,
-  title = {Contrastive Graph Attention Fusion with Large Language Models for Next-Item Recommendation},
-  author = {He, Jie and Song, Xiao and Liu, Songsong},
-  journal = {IEEE Transactions on Big Data},
-  year = {2026}
-}
-```
+If you use this codebase in academic work, please cite the corresponding publication.

@@ -3,7 +3,7 @@ GNN models for CGAF-LLM.
 
 The main encoder is a GAT enhanced with Layer-wise Attention Fusion (LAF) and
 optional Edge-Dropout Graph Contrastive Learning (SGL-ED). LightGCN and
-GraphSAGE are kept for comparison experiments.
+GraphSAGE are included as alternative graph encoders.
 """
 import torch
 import torch.nn as nn
@@ -19,8 +19,7 @@ class GAT(nn.Module):
     Graph Attention Network for user-item embedding learning.
 
     When ``use_laf`` is enabled, the model returns a learned attention-weighted
-    fusion over the input embedding and every GAT layer, matching the LAF module
-    described in the CGAF-LLM paper.
+    fusion over the input embedding and every GAT layer.
     """
     def __init__(self, num_users, num_items, embedding_dim=64, 
                  num_layers=2, num_heads=8, dropout=0.1, use_laf=True):
@@ -98,7 +97,6 @@ class GAT(nn.Module):
 class LightGCN(nn.Module):
     """
     LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation
-    For comparison with GAT as requested by reviewers.
     """
     def __init__(self, num_users, num_items, embedding_dim=64, num_layers=3):
         super(LightGCN, self).__init__()
@@ -164,7 +162,6 @@ class LightGCN(nn.Module):
 class GraphSAGE(nn.Module):
     """
     GraphSAGE for recommendation.
-    For comparison with GAT as requested by reviewers.
     """
     def __init__(self, num_users, num_items, embedding_dim=64, 
                  num_layers=2, aggregator='mean'):
@@ -246,7 +243,7 @@ def info_nce_loss(z1, z2, temperature=0.2):
 class GNNTrainer:
     """
     Unified trainer for all GNN models.
-    Tracks computational cost as requested by reviewers.
+    Tracks training time and inference latency.
     """
     def __init__(self, model, device='cuda'):
         self.model = model.to(device)

@@ -1,6 +1,6 @@
 # Data
 
-This lightweight paper repository does not commit processed dataset pickle files or raw datasets.
+This lightweight code repository does not commit processed dataset pickle files or raw datasets.
 
 Place processed files at:
 

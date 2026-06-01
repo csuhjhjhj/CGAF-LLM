@@ -1,5 +1,5 @@
 """
-Configuration for the CGAF-LLM reproducibility package.
+Configuration for the CGAF-LLM code package.
 
 All paths are repository-relative by default. Raw external datasets can be
 pointed to with environment variables so the code can be open-sourced without
@@ -13,13 +13,12 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(BASE_DIR, "data")
 RESULTS_DIR = os.path.join(BASE_DIR, "results")
 MODELS_DIR = os.path.join(BASE_DIR, "saved_models")
-PAPER_CACHE_DIR = os.path.join(RESULTS_DIR, "paper_cache")
 
 
 # Optional raw dataset paths
-EXTENDED_DATA_DIR = os.environ.get("GAFZSREC_EXTENDED_DATA_DIR", os.path.join(BASE_DIR, "raw_data"))
-LASTFM_RAW_DIR = os.environ.get("GAFZSREC_LASTFM_RAW_DIR", os.path.join(EXTENDED_DATA_DIR, "LastFM_Full"))
-BEAUTY_RAW_DIR = os.environ.get("GAFZSREC_BEAUTY_RAW_DIR", os.path.join(EXTENDED_DATA_DIR, "Amazon_Beauty_Full"))
+EXTENDED_DATA_DIR = os.environ.get("CGAFLLM_EXTENDED_DATA_DIR", os.path.join(BASE_DIR, "raw_data"))
+LASTFM_RAW_DIR = os.environ.get("CGAFLLM_LASTFM_RAW_DIR", os.path.join(EXTENDED_DATA_DIR, "LastFM_Full"))
+BEAUTY_RAW_DIR = os.environ.get("CGAFLLM_BEAUTY_RAW_DIR", os.path.join(EXTENDED_DATA_DIR, "Amazon_Beauty_Full"))
 
 
 # Dataset configurations
@@ -108,13 +107,13 @@ CANDIDATE_CONFIG = {
     "num_similar_users": 5,
     "popularity_weight": 0.3,
     "dynamic_threshold": True,
-    "method": os.environ.get("GAFZSREC_CANDIDATE_METHOD", "gat"),
+    "method": os.environ.get("CGAFLLM_CANDIDATE_METHOD", "gat"),
 }
 
 
 # LLM configurations
 LLM_CONFIG = {
-    "model": os.environ.get("GAFZSREC_LLM_MODEL", "deepseek-chat"),
+    "model": os.environ.get("CGAFLLM_LLM_MODEL", "deepseek-chat"),
     "temperature": 0.3,
     "max_tokens": 512,
     "history_length": 15,
@@ -138,12 +137,3 @@ COST_TRACKING = {
     "track_memory_usage": True,
 }
 
-
-# Paper-reported metrics. These are used by paper-mode replay and artifact
-# regeneration; real API runs may vary slightly because LLM outputs drift.
-PAPER_MAIN_RESULTS = {
-    "ML-100K": {"HR@10": 0.2347, "NDCG@10": 0.1318},
-    "ML-1M": {"HR@10": 0.1708, "NDCG@10": 0.0896},
-    "Last.fm": {"HR@10": 0.1978, "NDCG@10": 0.1128},
-    "Beauty": {"HR@10": 0.0968, "NDCG@10": 0.0549},
-}

@@ -1,6 +1,5 @@
 """
-Systematic Failure Analysis Module
-Addresses reviewer concern about insufficient failure analysis
+Failure analysis utilities.
 """
 import numpy as np
 from typing import List, Dict, Tuple

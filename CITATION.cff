@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 title: "Contrastive Graph Attention Fusion with Large Language Models for Next-Item Recommendation"
-message: "If you use this repository, please cite the corresponding paper."
+message: "If you use this repository, please cite the corresponding publication."
 type: software
 authors:
   - family-names: "He"

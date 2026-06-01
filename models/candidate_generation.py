@@ -1,6 +1,6 @@
 """
-Candidate generation module for CGAF-LLM
-Implements dynamic candidate generation with theoretical justification
+Candidate generation module for CGAF-LLM.
+Implements graph-informed dynamic candidate generation.
 """
 import numpy as np
 from sklearn.metrics.pairwise import cosine_similarity
@@ -13,12 +13,9 @@ class CandidateGenerator:
     """
     GAT-informed dynamic candidate generation.
     
-    Theoretical Justification (addressing reviewer concerns):
-    - Dynamic thresholding (Eq. 9-10): Adaptive filtering based on local neighborhood
-      density, ensuring high-fidelity similar users even in sparse regions.
-    - Similarity-popularity fusion (Eq. 14): Balances personalization with global
-      trends through a principled convex combination with theoretical optimality
-      properties under mild assumptions.
+    Dynamic thresholding filters similar users according to local neighborhood
+    density. Similarity-popularity fusion balances personalized neighbor signals
+    with a global popularity prior.
     """
     
     def __init__(self, user_embeddings, item_embeddings, 
@@ -28,7 +25,7 @@ class CandidateGenerator:
         Args:
             user_embeddings: User embeddings from GNN (num_users x dim)
             item_embeddings: Item embeddings from GNN (num_items x dim)
-            num_candidates: Target candidate set size (m in paper)
+            num_candidates: Target candidate set size
             num_similar_users: Number of similar users to consider (num_u)
             popularity_weight: Weight for popularity fusion (lambda)
             dynamic_threshold: Whether to use dynamic thresholding

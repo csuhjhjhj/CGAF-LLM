@@ -1,6 +1,5 @@
 """
-Computational Cost Analysis Module
-Addresses reviewer concern about lacking cost-benefit analysis
+Computational cost analysis utilities.
 """
 import time
 import psutil

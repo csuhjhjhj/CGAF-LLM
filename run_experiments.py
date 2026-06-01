@@ -1,6 +1,5 @@
 """
 Main experiment runner for CGAF-LLM
-Runs all experiments addressing reviewer comments
 """
 import os
 import sys
@@ -131,7 +130,6 @@ def load_dataset(dataset_name: str):
 def run_gnn_comparison(dataset, dataset_name, cost_tracker, force_cpu=False, epochs=None):
     """
     Run GNN variant comparison experiment.
-    Addresses Reviewer 1's comment about no GAT variant comparison.
     """
     log("\n" + "=" * 60)
     log(f"[GNN Comparison] Dataset: {dataset_name}")
@@ -279,8 +277,8 @@ def run_full_pipeline(dataset, dataset_name,
 
     candidate_method = CANDIDATE_CONFIG.get("method", "gat").lower()
     
-    # The paper's main method uses GAT. LightGCN and GraphSAGE are evaluated
-    # only in the ablation/baseline comparison, not as silent fallbacks here.
+    # GAT is the default encoder for the full pipeline. LightGCN and GraphSAGE
+    # can be selected explicitly for graph-side comparisons.
     gat_path = os.path.join(MODELS_DIR, f"{dataset_name}_GAT_embeddings.npz")
     use_cached_gat = False
     if candidate_method in {"artist", "popularity", "itemcf"}:
@@ -304,7 +302,7 @@ def run_full_pipeline(dataset, dataset_name,
     if use_cached_gat:
         log(f"[INFO] user_emb={user_emb.shape}, item_emb={item_emb.shape}")
     else:
-        log("[STEP] Training GAT embeddings for the paper main pipeline...")
+        log("[STEP] Training GAT embeddings for the full pipeline...")
         adj_matrix = build_interaction_graph(train_data, num_users, num_items)
         edge_index = create_edge_index(adj_matrix)
         device = 'cpu' if force_cpu else ('cuda' if torch.cuda.is_available() else 'cpu')
@@ -322,7 +320,7 @@ def run_full_pipeline(dataset, dataset_name,
             np.savez(gat_path, user_emb=user_emb, item_emb=item_emb)
             log(f"[SAVE] GAT embeddings -> saved_models/{dataset_name}_GAT_embeddings.npz")
         else:
-            log("[INFO] Epoch override is set; smoke-test embeddings were not written to the paper cache")
+            log("[INFO] Epoch override is set; smoke-test embeddings were not saved")
     
     # Initialize components
     log("[STEP] Initializing candidate generator...")
@@ -531,7 +529,6 @@ def run_full_pipeline(dataset, dataset_name,
 def run_statistical_significance(results_by_method: dict):
     """
     Run statistical significance tests.
-    Addresses reviewer concern about lacking significance testing.
     """
     print("\n" + "=" * 60)
     print("Statistical Significance Testing")
@@ -579,32 +576,13 @@ def save_results(results: dict, filename: str):
     print(f"Results saved to {filepath}")
 
 
-def run_paper_report():
-    """Write the paper-reported metrics in machine-readable form."""
-    results = {
-        "timestamp": datetime.now().isoformat(),
-        "mode": "paper_report",
-        "note": (
-            "These are the paper-reported metrics. Use --real_llm for fresh API "
-            "runs and evaluate_cached_predictions.py to recompute metrics from "
-            "cached per-sample outputs."
-        ),
-        "datasets": {
-            dataset: {"full_pipeline": {"metrics": metrics}}
-            for dataset, metrics in PAPER_MAIN_RESULTS.items()
-        },
-    }
-    save_results(results, "paper_report_results.json")
-    return results
-
-
 def main():
     parser = argparse.ArgumentParser(description='Run CGAF-LLM Experiments')
     parser.add_argument('--datasets', nargs='+', default=['ml100k', 'ml1m', 'lastfm', 'beauty'],
                        help='Datasets to evaluate on')
     parser.add_argument('--experiments', nargs='+', 
                        default=['gnn_comparison', 'full_pipeline'],
-                       choices=['gnn_comparison', 'full_pipeline', 'paper_report'],
+                       choices=['gnn_comparison', 'full_pipeline'],
                        help='Experiments to run')
     parser.add_argument('--num_samples', type=int, default=500,
                        help='Number of test samples for LLM ranking (sampled evaluation)')
@@ -644,11 +622,6 @@ def main():
     if args.no_dynamic_threshold:
         CANDIDATE_CONFIG['dynamic_threshold'] = False
 
-    if 'paper_report' in args.experiments:
-        run_paper_report()
-        if len(args.experiments) == 1:
-            return
-    
     # Initialize log file (UTF-8, avoids PowerShell encoding issues)
     log_path = os.path.join(RESULTS_DIR, "experiment_log.txt")
     init_log(log_path)
